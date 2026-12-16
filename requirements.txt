@@ -1,0 +1,6 @@
+dbt-core
+dbt-snowflake
+metricflow
+snowflake-connector-python[pandas]
+cryptography
+python-dotenv
