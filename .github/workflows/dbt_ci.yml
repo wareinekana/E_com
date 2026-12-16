@@ -14,6 +14,9 @@ jobs:
   dbt-build-and-test:
     name: Build, Test & Deploy Semantic Layer
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./ecommerce_dbt
 
     steps:
       - name: 1. Checkout du code source
