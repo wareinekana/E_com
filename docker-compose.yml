@@ -1,0 +1,62 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: spc_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  minio:
+    image: bitnamilegacy/minio:latest
+    container_name: spc_minio
+    restart: unless-stopped
+    networks:
+      default:
+        aliases:
+          - sc-minio
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+  dremio:
+    image: dremio/dremio-oss:latest
+    container_name: spc_dremio
+    restart: unless-stopped
+    environment:
+      AWS_REGION: us-east-1
+    ports:
+      - "9047:9047"
+      - "31010:31010"
+      - "32010:32010"
+    volumes:
+      - dremio_data:/opt/dremio/data
+
+  kestra:
+    image: kestra/kestra:latest
+    container_name: spc_kestra
+    restart: unless-stopped
+    user: root
+    command: server local
+    ports:
+      - "8085:8080"
+    volumes:
+      - kestra_data:/app/storage
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /tmp:/tmp
+
+volumes:
+  postgres_data:
+  minio_data:
+  dremio_data:
+  kestra_data:

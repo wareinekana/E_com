@@ -1,0 +1,103 @@
+version: 2
+
+models:
+  - name: stg_clients
+    description: "Référentiel clients nettoyé et normalisé."
+    columns:
+      - name: client_id
+        description: "Identifiant unique du client (format CLI-XXXX)."
+        tests:
+          - unique
+          - not_null
+      - name: segment_fidelite
+        description: "Segment marketing attribué au client."
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Standard', 'VIP', 'Nouveau']
+
+  - name: stg_articles
+    description: "Catalogue articles nettoyé avec valorisation HT."
+    columns:
+      - name: sku
+        description: "Code article unique (format SKU-XXX)."
+        tests:
+          - unique
+          - not_null
+
+  - name: stg_commandes
+    description: "En-têtes des commandes e-commerce nettoyés."
+    columns:
+      - name: commande_id
+        description: "Identifiant unique de commande (format ORD-XXXXX)."
+        tests:
+          - unique
+          - not_null
+      - name: client_id
+        description: "Clé étrangère vers stg_clients."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_clients')
+                field: client_id
+      - name: mode_livraison
+        description: "Option de livraison choisie par le client."
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Domicile Standard', 'Express 24h', 'Point Relais']
+
+  - name: stg_lignes_commande
+    description: "Lignes de détail par commande avec montant HT calculé."
+    columns:
+      - name: ligne_id
+        description: "Identifiant unique de ligne."
+        tests:
+          - unique
+          - not_null
+      - name: commande_id
+        description: "Clé étrangère vers stg_commandes."
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_commandes')
+                field: commande_id
+      - name: sku
+        description: "Clé étrangère vers stg_articles."
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_articles')
+                field: sku
+
+  - name: stg_retours_sav
+    description: "Demandes de retour SAV et remboursements associés."
+    columns:
+      - name: retour_id
+        description: "Identifiant unique du dossier SAV."
+        tests:
+          - unique
+          - not_null
+      - name: commande_id
+        description: "Clé étrangère vers stg_commandes."
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_commandes')
+                field: commande_id
+
+  - name: stg_colis_events
+    description: "Événements de tracking transporteurs nettoyés."
+    columns:
+      - name: event_id
+        description: "Identifiant unique du scan."
+        tests:
+          - unique
+          - not_null
+      - name: statut_scan
+        description: "Étape logistique enregistrée."
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['PREPARATION_ENTREPOT', 'TRANSIT_HUB', 'LIVRE']

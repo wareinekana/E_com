@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: fct_commandes_rentabilite
+    description: >
+      Table de faits centrale de la couche sémantique (grain : 1 ligne par commande).
+      Croise les données transactionnelles ERP (commandes, lignes, articles, clients, SAV)
+      avec les événements logistiques réels (MinIO) pour calculer la marge nette par commande.
+    columns:
+      - name: commande_id
+        description: "Identifiant unique de la commande."
+        tests:
+          - unique
+          - not_null
+      - name: date_commande
+        description: "Date calendaire de passage de la commande."
+        tests:
+          - not_null
+      - name: ca_produits_ht
+        description: "Chiffre d'affaires hors taxes généré par les articles de la commande."
+        tests:
+          - not_null
+      - name: marge_nette_ht
+        description: "Rentabilité nette réelle = CA produits + frais port facturés - coût achat - coût transporteur réel - remboursements SAV."
+        tests:
+          - not_null
+      - name: marge_transport_ht
+        description: "Écart entre les frais de port facturés au client et le coût réel facturé par le transporteur."
+
+  - name: dim_performance_transporteurs
+    description: >
+      Vue analytique de la performance opérationnelle et financière des transporteurs
+      par mode de livraison (taux de livraison, taux d'anomalies, délai moyen et marge transport).
+    columns:
+      - name: transporteur
+        description: "Nom du prestataire logistique (Colissimo, Chronopost, Mondial Relay, DHL)."
+        tests:
+          - not_null
+      - name: mode_livraison
+        description: "Service de livraison utilisé."
+        tests:
+          - not_null
+      - name: total_expeditions
+        description: "Nombre total de commandes confiées."
+        tests:
+          - not_null

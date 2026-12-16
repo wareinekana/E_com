@@ -1,0 +1,20 @@
+version: 2
+
+sources:
+  - name: raw_ecommerce
+    database: DB_E_COM
+    schema: RAW
+    description: "Données brutes ingérées par Kestra depuis PostgreSQL (ERP E-Commerce) et MinIO (tracking colis Parquet)."
+    tables:
+      - name: clients
+        description: "Référentiel brut des clients inscrits."
+      - name: articles
+        description: "Catalogue brut des articles avec coûts d'achat, prix catalogue et poids."
+      - name: commandes
+        description: "En-têtes bruts des commandes passées."
+      - name: lignes_commande
+        description: "Détail brut des lignes de commande par SKU."
+      - name: retours_sav
+        description: "Demandes brutes de retour et remboursements SAV."
+      - name: colis_events
+        description: "Événements bruts de scan transporteurs issus de MinIO."
