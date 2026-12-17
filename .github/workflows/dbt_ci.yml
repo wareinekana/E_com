@@ -41,19 +41,23 @@ jobs:
           chmod 600 /tmp/rsa_key.p8
 
       - name: 5. Création du profiles.yml temporaire
+        env:
+          SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+          SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}
+          SNOWFLAKE_WAREHOUSE: ${{ secrets.SNOWFLAKE_WAREHOUSE }}
         run: |
-          cat << 'INNER_EOF' > profiles.yml
+          cat << INNER_EOF > profiles.yml
           ecommerce_dbt:
             target: dev
             outputs:
               dev:
                 type: snowflake
-                account: MNJQGUB-VF42837
-                user: WAREINE.KANA@SMILE.FR
+                account: ${SNOWFLAKE_ACCOUNT}
+                user: ${SNOWFLAKE_USER}
                 private_key_path: "{{ env_var('DBT_SNOWFLAKE_PRIVATE_KEY_PATH') }}"
                 role: ACCOUNTADMIN
                 database: DB_E_COM
-                warehouse: WH_SUPPLY_CHAIN
+                warehouse: ${SNOWFLAKE_WAREHOUSE}
                 schema: ANALYTICS
                 threads: 4
           INNER_EOF
